@@ -1,6 +1,7 @@
 package com.lingo_leap.service;
 
 import com.lingo_leap.dto.Answer;
+import com.lingo_leap.dto.AnswerCounts;
 import com.lingo_leap.kafka.producer.HistoryKafka;
 import com.lingo_leap.model.History;
 import com.lingo_leap.model.User;
@@ -33,15 +34,9 @@ public class HistoryService {
         history.setUserId(userId);
         history.setWordAskedId(answer.wordId());
         history.setIsCorrect(answer.isCorrect());
-        boolean reinforcement = reinforcementService.isReinforcement(userId);
-        boolean correct = answer.isCorrect();
-        if (reinforcement && correct) {
-            historyRepository.save(history);
-        }
-
-        if (!reinforcement) {
-            historyRepository.save(history);
-        }
+        // Persist every answer so logged-in progress counters can be derived
+        // from complete history, including wrong answers during reinforcement.
+        historyRepository.save(history);
 
 //        var word = wordRepository.findById(answer.wordId());
 //        if (word.isPresent()){
@@ -57,6 +52,17 @@ public class HistoryService {
     public Integer findCountOfIncorrect(Long userId) {
         Integer count = historyRepository.countTodaysLatestIncorrectWords(userId);
         return count == null ? 0 : count;
+    }
+
+    public Long findAllAnswersCount(Long userId) {
+        return historyRepository.countByUserIdAndCreatedToday(userId);
+    }
+
+    public AnswerCounts findAnswerCounts(Long userId) {
+        return new AnswerCounts(
+                historyRepository.countByUserIdAndCreatedToday(userId),
+                historyRepository.countCorrectByUserIdAndCreatedToday(userId)
+        );
     }
 
     public List<Long> findByUserIdAndWordIdLastInCorrect(Long userId, Integer limit) {

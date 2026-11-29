@@ -12,6 +12,12 @@ import java.util.Optional;
 @Repository
 public interface HistoryRepository extends JpaRepository<History, Long> {
 
+    @Query(value = "SELECT COUNT(*) FROM histories h WHERE h.user_id = :userId AND h.created >= CURRENT_DATE AND h.created < CURRENT_DATE + INTERVAL '1 DAY'", nativeQuery = true)
+    Long countByUserIdAndCreatedToday(@Param("userId") Long userId);
+
+    @Query(value = "SELECT COUNT(*) FROM histories h WHERE h.user_id = :userId AND h.is_correct = true AND h.created >= CURRENT_DATE AND h.created < CURRENT_DATE + INTERVAL '1 DAY'", nativeQuery = true)
+    Long countCorrectByUserIdAndCreatedToday(@Param("userId") Long userId);
+
     @Query("SELECT h FROM History h WHERE h.userId = :userId AND h.isCorrect = false")
     List<History> findIncorrectByUserId(@Param("userId") Long userId);
 
