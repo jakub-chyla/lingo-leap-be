@@ -60,12 +60,13 @@ public class WordService {
 
             if (userId != 0 && getFromHistory && allHistory.size() > 50) {
                 var settings = settingsService.getSettingsForUser(userId);
-                Optional<Long> leastAnswered = historyService.findLeastAnsweredHistoryByUser(userId);
+                List<Long> leastAnswered = historyService.findLeastAnsweredHistoryByUser(userId);
                 Long inCorrectWordId = historyService.findRandomWordMostCommonWrongHistoryByUser(allHistory, 20);
 
                 int leastAnsweredChance = Math.max(0, Math.min(100, settings.getLeastAnswered()));
-                if (leastAnswered.isPresent() && RandomUtil.percentChance(leastAnsweredChance)) {
-                    inCorrectWordId = leastAnswered.get();
+                if (!leastAnswered.isEmpty() && RandomUtil.percentChance(leastAnsweredChance)) {
+                    var rand = RandomUtil.getRandomFromRange(0, leastAnswered.size() - 1);
+                    inCorrectWordId = leastAnswered.get(rand);
                 }
 
                 var inCorrectWord = wordRepository.findById(inCorrectWordId);

@@ -118,7 +118,7 @@ public class HistoryService {
         return keys.get(ThreadLocalRandom.current().nextInt(keys.size()));
     }
 
-    public Optional<Long> findLeastAnsweredHistoryByUser(Long userId) {
+    public List<Long> findLeastAnsweredHistoryByUser(Long userId) {
         return historyRepository.findLeastAnsweredByUserID(userId);
     }
 

@@ -118,10 +118,10 @@ public interface HistoryRepository extends JpaRepository<History, Long> {
             WHERE h.user_id = :userId
             GROUP BY h.word_asked_id
             ORDER BY COUNT(*) ASC, h.word_asked_id ASC
-            LIMIT 1
+            LIMIT 20
             """,
             nativeQuery = true
     )
-    Optional<Long> findLeastAnsweredByUserID(@Param("userId") Long userId);
+    List<Long> findLeastAnsweredByUserID(@Param("userId") Long userId);
 
 }
