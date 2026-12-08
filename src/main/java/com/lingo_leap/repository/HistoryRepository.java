@@ -118,7 +118,7 @@ public interface HistoryRepository extends JpaRepository<History, Long> {
             WHERE h.user_id = :userId
             GROUP BY h.word_asked_id
             ORDER BY COUNT(*) ASC, h.word_asked_id ASC
-            LIMIT 20
+            LIMIT 10
             """,
             nativeQuery = true
     )
